@@ -23,13 +23,14 @@ class NetworkManagerException implements Exception {
 typedef JSON = Map<String, dynamic>;
 
 abstract class NetworkManager {
-  final Dio dio;
-  NetworkManager({Dio? dioClient, String? token, String? lang}) : dio = dioClient ?? Dio() {
-    dio.options.headers['content-Type'] = 'text/plain; charset=UTF-8';
-    if (token != null) dio.options.headers['Authorization'] = 'Bearer $token';
-    if (lang != null) dio.options.headers['Accept-Language'] = lang;
-    dio.options.connectTimeout = const Duration(seconds: 30);
-    dio.interceptors.add(
+  final Dio _dio;
+  final String? baseUrl;
+  NetworkManager({Dio? dioClient, String? token, String? lang, this.baseUrl}) : _dio = dioClient ?? Dio() {
+    _dio.options.headers['content-Type'] = 'text/plain; charset=UTF-8';
+    if (token != null) _dio.options.headers['token'] = '$token';
+    if (lang != null) _dio.options.headers['lang'] = lang;
+    _dio.options.connectTimeout = const Duration(seconds: 30);
+    _dio.interceptors.add(
       PrettyDioLogger(
         requestHeader: true,
         requestBody: true,
@@ -56,6 +57,7 @@ abstract class NetworkManager {
     Map<String, dynamic>? params,
     Map<String, dynamic>? headers,
     Map<String, dynamic>? body,
+    String? baseUrl,
   }) async {
     // Check connectivity before making request
     // final connectivity = await NetworkService.checkConnectivity();
@@ -64,11 +66,11 @@ abstract class NetworkManager {
     //   throw NetworkManagerException(message: 'No internet connection');
     // }
 
-    final String url = target.baseUrl + target.endPoint;
+  final String url = (this.baseUrl ?? baseUrl)! + target.endPoint;
 
     // Set headers
     if (headers != null) {
-      dio.options.headers.addAll(headers);
+      _dio.options.headers.addAll(headers);
     }
     // Optionally add authorization logic here
     // if (target.isAuthorized) { ... }
@@ -77,35 +79,35 @@ abstract class NetworkManager {
       Response response;
       switch (target.httpMethod) {
         case HttpMethod.GET:
-          response = await dio.get(
+          response = await _dio.get(
             url,
             queryParameters: params,
             data: _jsonEncode(body),
           );
           break;
         case HttpMethod.POST:
-          response = await dio.post(
+          response = await _dio.post(
             url,
             queryParameters: params,
             data: _jsonEncode(body),
           );
           break;
         case HttpMethod.PUT:
-          response = await dio.put(
+          response = await _dio.put(
             url,
             queryParameters: params,
             data: _jsonEncode(body),
           );
           break;
         case HttpMethod.DELETE:
-          response = await dio.delete(
+          response = await _dio.delete(
             url,
             queryParameters: params,
             data: _jsonEncode(body),
           );
           break;
         case HttpMethod.PATCH:
-          response = await dio.patch(
+          response = await _dio.patch(
             url,
             queryParameters: params,
             data: _jsonEncode(body),
