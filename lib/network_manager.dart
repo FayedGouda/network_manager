@@ -3,8 +3,8 @@ import 'package:dio/dio.dart';
 import 'package:pretty_dio_logger/pretty_dio_logger.dart';
 import 'package:network_manager/src/target_type.dart';
 import 'package:network_manager/src/http_method.dart';
-import 'package:network_manager/src/network_service.dart';
-import 'package:connectivity_plus/connectivity_plus.dart';
+// import 'package:network_manager/src/network_service.dart';
+// import 'package:connectivity_plus/connectivity_plus.dart';
 
 export 'src/target_type.dart';
 export 'src/http_method.dart';
@@ -25,10 +25,12 @@ typedef JSON = Map<String, dynamic>;
 abstract class NetworkManager {
   final Dio _dio;
   final String? baseUrl;
-  NetworkManager({Dio? dioClient, String? token, String? lang, this.baseUrl}) : _dio = dioClient ?? Dio() {
+  final Interceptor? interceptor;
+  NetworkManager({Dio? dioClient, String? token, String? lang, this.baseUrl, this.interceptor}) : _dio = dioClient ?? Dio() {
     _dio.options.headers['content-Type'] = 'text/plain; charset=UTF-8';
     if (token != null) _dio.options.headers['token'] = '$token';
     if (lang != null) _dio.options.headers['lang'] = lang;
+    if (interceptor != null) _dio.interceptors.add(interceptor!);
     _dio.options.connectTimeout = const Duration(seconds: 30);
     _dio.interceptors.add(
       PrettyDioLogger(
