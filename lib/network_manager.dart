@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'package:dio/dio.dart';
+import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:pretty_dio_logger/pretty_dio_logger.dart';
 import 'package:network_manager/src/target_type.dart';
 import 'package:network_manager/src/http_method.dart';
@@ -32,17 +33,19 @@ abstract class NetworkManager {
     if (lang != null) _dio.options.headers['lang'] = lang;
     if (interceptor != null) _dio.interceptors.add(interceptor!);
     _dio.options.connectTimeout = const Duration(seconds: 30);
-    _dio.interceptors.add(
-      PrettyDioLogger(
-        requestHeader: true,
-        requestBody: true,
-        responseBody: true,
-        responseHeader: false,
-        error: true,
-        compact: true,
-        maxWidth: 90,
-      ),
-    );
+    if (kDebugMode) {
+      _dio.interceptors.add(
+        PrettyDioLogger(
+          requestHeader: true,
+          requestBody: true,
+          responseBody: true,
+          responseHeader: false,
+          error: true,
+          compact: true,
+          maxWidth: 90,
+        ),
+      );
+    }
   }
 
   /// High-level request method using TargetType abstraction
